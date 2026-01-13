@@ -141,13 +141,13 @@
 
     <form id="postForm">
       <input type="text" id="name" placeholder="名前（匿名OK）" required>
-      <textarea id="message" rows="3" placeholder="メッセージ" required></textarea>
+      <textarea id="message" rows="3" placeholder="ここにメッセージを入力" required></textarea>
       <button type="submit">投稿</button>
     </form>
   </div>
 
   <script>
-    const correctPassword = "1234"; // ← 合言葉を変更したい場合ここ
+    const correctPassword = "1230"; // ← 合言葉を変更したい場合ここ
 
     const form = document.getElementById('postForm');
     const postsDiv = document.getElementById('posts');
@@ -159,7 +159,7 @@
         document.getElementById('boardArea').style.display = 'block';
         localStorage.setItem('loggedIn', 'true');
       } else {
-        alert('合言葉が違います');
+        alert('合言葉が違います。');
       }
     }
 
