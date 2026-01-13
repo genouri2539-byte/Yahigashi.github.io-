@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>谷東掲示板</title>
+
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f2f2f7;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      background: #007AFF;
+      color: white;
+      padding: 14px;
+      text-align: center;
+      font-weight: bold;
+    }
+
+    /* ログイン画面 */
+    #login {
+      padding: 20px;
+      max-width: 400px;
+      margin: 40px auto;
+    }
+
+    #login h2 {
+      text-align: center;
+    }
+
+    #login input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 1em;
+    }
+
+    #login button {
+      margin-top: 10px;
+      width: 100%;
+      padding: 12px;
+      background: #007AFF;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 1em;
+    }
+
+    /* 掲示板 */
+    .board {
+      padding: 12px;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .post {
+      background: white;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+
+    .name {
+      font-weight: 600;
+      font-size: 0.9em;
+    }
+
+    .time {
+      font-size: 0.7em;
+      color: #888;
+      margin-bottom: 4px;
+    }
+
+    .message {
+      font-size: 0.95em;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    form {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background: white;
+      padding: 10px;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 8px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 1em;
+    }
+
+    textarea {
+      resize: none;
+    }
+
+    form button {
+      width: 100%;
+      padding: 12px;
+      background: #007AFF;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 1em;
+    }
+
+    .spacer {
+      height: 180px;
+    }
+  </style>
+</head>
+
+<body>
+  <header>スマホ向け掲示板</header>
+
+  <!-- ログイン画面 -->
+  <div id="login">
+    <h2>ログイン</h2>
+    <input type="password" id="password" placeholder="合言葉を入力">
+    <button onclick="login()">入室</button>
+  </div>
+
+  <!-- 掲示板本体 -->
+  <div id="boardArea" style="display:none;">
+    <div class="board">
+      <div id="posts"></div>
+      <div class="spacer"></div>
+    </div>
+
+    <form id="postForm">
+      <input type="text" id="name" placeholder="名前（匿名OK）" required>
+      <textarea id="message" rows="3" placeholder="メッセージ" required></textarea>
+      <button type="submit">投稿</button>
+    </form>
+  </div>
+
+  <script>
+    const correctPassword = "1234"; // ← 合言葉を変更したい場合ここ
+
+    const form = document.getElementById('postForm');
+    const postsDiv = document.getElementById('posts');
+
+    function login() {
+      const input = document.getElementById('password').value;
+      if (input === correctPassword) {
+        document.getElementById('login').style.display = 'none';
+        document.getElementById('boardArea').style.display = 'block';
+        localStorage.setItem('loggedIn', 'true');
+      } else {
+        alert('合言葉が違います');
+      }
+    }
+
+    // ログイン状態保持
+    if (localStorage.getItem('loggedIn') === 'true') {
+      document.getElementById('login').style.display = 'none';
+      document.getElementById('boardArea').style.display = 'block';
+    }
+
+    const posts = JSON.parse(localStorage.getItem('posts')) || [];
+    posts.forEach(addPostToPage);
+
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+      const name = document.getElementById('name').value;
+      const message = document.getElementById('message').value;
+      const time = new Date().toLocaleString();
+
+      const post = { name, message, time };
+      posts.push(post);
+      localStorage.setItem('posts', JSON.stringify(posts));
+
+      addPostToPage(post);
+      form.reset();
+    });
+
+    function addPostToPage(post) {
+      const div = document.createElement('div');
+      div.className = 'post';
+      div.innerHTML = `
+        <div class="name">${post.name}</div>
+        <div class="time">${post.time}</div>
+        <div class="message">${post.message}</div>
+      `;
+      postsDiv.prepend(div);
+    }
+  </script>
+</body>
+</html>
